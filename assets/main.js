@@ -64,13 +64,16 @@
     });
 
 
+    var working = document.querySelector('#working');
     function onScroll() {
-        $('body').toggleClass('is-inverted', document.querySelector('#working').getBoundingClientRect().top < ($(window).height() - 200));
-
-        $('body').toggleClass('is-at-bottom', $(window).scrollTop() + $(window).height() == $(document).height());
+        if (working) {
+            bodyEl.classList.toggle('is-inverted', working.getBoundingClientRect().top < window.innerHeight - 200);
+        }
+        // Math.ceil: scrollY can be fractional on high-DPI screens
+        bodyEl.classList.toggle('is-at-bottom', Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight);
     }
 
-    $(window).scroll(throttle(onScroll, 100));
+    window.addEventListener('scroll', throttle(onScroll, 100), { passive: true });
     onScroll();
 
 })();

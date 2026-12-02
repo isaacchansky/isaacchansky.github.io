@@ -18,7 +18,7 @@ email: ichansky@gmail.com
 description: >- # this means to ignore newlines until "baseurl:"
   I work with companies and individuals of all sorts, gravitating mostly towards projects and endeavors which contain some spark of social good. Recently, that's been things like fostering citizen science to improve our environment, helping struggling individuals get ahold of their financial future, and making government representation more transparent.
 baseurl: "" # the subpath of your site, e.g. /blog
-url: "" # the base hostname & protocol for your site, e.g. http://example.com
+url: "https://www.isaacchansky.com"
 twitter_username: jekyllrb
 github_username:  jekyll
 
