@@ -115,7 +115,7 @@ a:not(.list a):focus-visible,
   p {
     max-width: 58ch;
     margin-top: clamp(2rem, 5vw, 3.5rem);
-    margin-left: clamp(0rem, calc(30vw - 6rem), 30%);
+    // margin-left: clamp(0rem, calc(30vw - 6rem), 30%);
     text-wrap: pretty;
   }
 
