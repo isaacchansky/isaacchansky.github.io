@@ -1,3 +1,6 @@
 _site
 .sass-cache
 .jekyll-metadata
+.impeccable/review
+.impeccable/build
+.impeccable/*.local.json

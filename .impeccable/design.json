@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Isaac Chansky",
+  "extensions": {
+    "colorMeta": {
+      "moss":  { "role": "primary", "displayName": "Moss",  "canonical": "#437047", "tonalRamp": ["#15251a", "#22392a", "#30533a", "#437047", "#5c8a60", "#7fa682", "#adc6af", "#dde8de"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#EDEDE5", "tonalRamp": ["#2a2a25", "#45453e", "#64645b", "#86867c", "#a9a99f", "#cbcbc2", "#EDEDE5", "#f8f8f4"] },
+      "ink":   { "role": "neutral", "displayName": "Ink",   "canonical": "#0B140B", "tonalRamp": ["#0B140B", "#162116", "#243324", "#384a38", "#526452", "#738373", "#9ca79c", "#d0d6d0"] },
+      "rule":  { "role": "neutral", "displayName": "Rule",  "canonical": "rgba(11, 20, 11, 0.16)", "tonalRamp": ["rgba(11,20,11,0.04)", "rgba(11,20,11,0.08)", "rgba(11,20,11,0.12)", "rgba(11,20,11,0.16)", "rgba(11,20,11,0.24)", "rgba(11,20,11,0.36)", "rgba(11,20,11,0.56)", "rgba(11,20,11,0.8)"] }
+    },
+    "typographyMeta": {
+      "display":  { "displayName": "Display",  "purpose": "Opening statement only; max 13ch, balanced." },
+      "headline": { "displayName": "Headline", "purpose": "Closing statement and 404 heading; max 14ch, balanced." },
+      "title":    { "displayName": "Title",    "purpose": "Project and client names in list rows." },
+      "label":    { "displayName": "Label",    "purpose": "Sentence-case list section headings; header name at 1.0625rem." },
+      "body":     { "displayName": "Body",     "purpose": "All running text, header and closing email; 44-58ch measure." },
+      "small":    { "displayName": "Small",    "purpose": "List hosts and footer." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The only easing; the link line rising to a strike-through over 0.4s. Disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "52rem", "purpose": "At or below: list rows stack to one column, intro paragraph indent removed." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Link",
+      "kind": "custom",
+      "description": "Signature: ink text over a 2px moss line that rises to a strike-through on hover and focus.",
+      "html": "<p class=\"ds-text\">Write to <a class=\"ds-link\" href=\"#\">hello@isaacchansky.com</a> or find me on <a class=\"ds-link\" href=\"#\">GitHub</a>.</p>",
+      "css": ".ds-text { margin: 0; padding: 1.5rem; background: #EDEDE5; color: #0B140B; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 1rem; line-height: 1.65; } .ds-link { color: inherit; text-decoration: none; background-image: linear-gradient(#437047, #437047); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 0.12em; line-height: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-position 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover, .ds-link:focus-visible { background-position: 0 calc(100% - 0.653em + 1px); } .ds-link:focus-visible { outline: none; }"
+    },
+    {
+      "name": "List Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "A whole-row link between hairline rules; hover or focus strikes through the name.",
+      "html": "<ul class=\"ds-list\"><li><a href=\"#\"><span class=\"ds-list-name\">Backstory</span><span class=\"ds-list-desc\">Context for the news you read, sourced and set beside it while you're still reading.</span><span class=\"ds-list-host\">readbackstory.com</span></a></li></ul>",
+      "css": ".ds-list { list-style: none; margin: 0; padding: 0; background: #EDEDE5; color: #0B140B; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 1rem; line-height: 1.65; border-top: 1px solid rgba(11, 20, 11, 0.16); } .ds-list li { border-bottom: 1px solid rgba(11, 20, 11, 0.16); } .ds-list a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 2fr); gap: 0.5rem 2.5rem; align-items: baseline; padding: 1.5rem 0; color: inherit; text-decoration: none; } .ds-list-name { justify-self: start; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-weight: 800; font-size: 2rem; line-height: normal; letter-spacing: -0.025em; background-image: linear-gradient(#437047, #437047); background-repeat: no-repeat; background-size: 100% 3px; background-position: 0 100%; padding-bottom: 0.12em; transition: background-position 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-list-desc { max-width: 52ch; } .ds-list-host { justify-self: end; font-size: 0.875rem; } .ds-list a:hover .ds-list-name, .ds-list a:focus-visible .ds-list-name { background-position: 0 calc(100% - 0.5935em + 1.5px); } .ds-list a:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "description": "Archivo name left, mono email right; both carry the link line.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-top-name\" href=\"#\">Isaac Chansky</a><a href=\"#\">hello@isaacchansky.com</a></header>",
+      "css": ".ds-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 1.75rem 1.5rem; background: #EDEDE5; color: #0B140B; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 1rem; } .ds-top a { color: inherit; text-decoration: none; background-image: linear-gradient(#437047, #437047); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 0.12em; line-height: normal; transition: background-position 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-top a:hover, .ds-top a:focus-visible { background-position: 0 calc(100% - 0.653em + 1px); } .ds-top a.ds-top-name:hover, .ds-top a.ds-top-name:focus-visible { background-position: 0 calc(100% - 0.5935em + 1px); } .ds-top-name { font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-weight: 800; font-size: 1.0625rem; letter-spacing: -0.01em; } .ds-top a:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "refersTo": "section-heading",
+      "description": "Sentence-case Archivo 800 heading above each list; a real heading, not an eyebrow.",
+      "html": "<h2 class=\"ds-h2\">Products I'm working on</h2>",
+      "css": ".ds-h2 { margin: 0; padding: 1rem 1.5rem; background: #EDEDE5; color: #0B140B; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-weight: 800; font-size: 1.125rem; letter-spacing: -0.01em; }"
+    },
+    {
+      "name": "Closing Mail Link",
+      "kind": "button",
+      "refersTo": "mail-link",
+      "description": "The call to action: enlarged mono email with the standard rising link line.",
+      "html": "<a class=\"ds-mail\" href=\"#\">hello@isaacchansky.com</a>",
+      "css": ".ds-mail { display: inline-block; color: #0B140B; text-decoration: none; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 1.5rem; line-height: 1.65; overflow-wrap: anywhere; background-image: linear-gradient(#437047, #437047); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 0.12em; line-height: normal; transition: background-position 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-mail:hover, .ds-mail:focus-visible { background-position: 0 calc(100% - 0.653em + 1px); } .ds-mail:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Footer",
+      "kind": "custom",
+      "refersTo": "footer",
+      "description": "Small mono over a hairline rule; GitHub link left, copyright right.",
+      "html": "<footer class=\"ds-foot\"><a href=\"#\">GitHub</a><span>© 2026 Isaac Chansky</span></footer>",
+      "css": ".ds-foot { display: flex; justify-content: space-between; gap: 1rem; padding: 2rem 1.5rem 2.5rem; background: #EDEDE5; border-top: 1px solid rgba(11, 20, 11, 0.16); color: #0B140B; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 0.875rem; } .ds-foot a { color: inherit; text-decoration: none; background-image: linear-gradient(#437047, #437047); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 0.12em; line-height: normal; transition: background-position 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-foot a:hover, .ds-foot a:focus-visible { background-position: 0 calc(100% - 0.653em + 1px); } .ds-foot a:focus-visible { outline: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Sheet of Type on Paper",
+    "overview": "One light page, set like a printed sheet: heavy Archivo headlines over a monospaced text face, near-black ink on warm paper. Content is carried by type, hairline rules and order, never by cards, images or decoration. Density is low: one large statement, two plain lists, a closing invitation.\n\nColor is almost absent. Everything is ink on paper; the one hue, moss, exists only as the line under links, and that line is the site's one gesture: it rises to strike through the text on hover and focus.",
+    "keyCharacteristics": [
+      "Two-value page (paper, ink) plus moss for link lines only.",
+      "Two faces with fixed jobs: Archivo 800 for headings and names, IBM Plex Mono 400 for everything else.",
+      "Hairline ink rules, no containers, no shadows, square corners.",
+      "One motion: the underline rising to a strike-through."
+    ],
+    "rules": [
+      { "name": "The Moss Is a Line Rule", "body": "Moss draws link underlines and nothing else: never text, fills, borders or rules.", "section": "colors" },
+      { "name": "The Ink Only Rule", "body": "Every glyph on the page is ink. Hierarchy comes from face, weight and size, not color.", "section": "colors" },
+      { "name": "The Two Jobs Rule", "body": "Archivo appears only at 800 and only for headings and names; every other word is Plex Mono at 400. No other weights are loaded.", "section": "typography" },
+      { "name": "The Negative Tracking Rule", "body": "Archivo tightens as it grows (-0.01em at label size to -0.035em at display); mono keeps default spacing.", "section": "typography" },
+      { "name": "The Flat Sheet Rule", "body": "Nothing lifts off the paper; there is one surface.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do set every surface on paper with ink text; reach for moss only as a link line.",
+      "Do let lists of named, linked work carry content: one link per row, separated by hairline rules.",
+      "Do use the one ease (cubic-bezier(0.16, 1, 0.3, 1)) for state changes and drop transitions under reduced motion.",
+      "Do cap measure: statements at 13–14ch, paragraphs at 44–58ch."
+    ],
+    "donts": [
+      "Don't add cards, images, icons, shadows, tonal bands or rounded containers; the system has none.",
+      "Don't set text, fills or rules in moss.",
+      "Don't use Archivo below 800 or for running text, or Plex Mono for headings.",
+      "Don't replace the rising underline with a color or opacity hover."
+    ]
+  }
+}

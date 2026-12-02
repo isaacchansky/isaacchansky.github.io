@@ -1,14 +1,70 @@
 ---
-# You don't need to edit this file, it's empty on purpose.
-# Edit theme's home layout instead if you wanna make some changes
-# See: https://jekyllrb.com/docs/themes/#overriding-theme-defaults
-layout: home
+layout: default
 ---
+<header class="top wrap">
+  <a class="top__name" href="/">Isaac Chansky</a>
+  <a class="top__mail" href="mailto:hello@isaacchansky.com">hello@isaacchansky.com</a>
+</header>
 
-    {% include intro.html %}
+<main>
+  <section class="intro wrap">
+    <h1>Based in New York.<br> Building products with good people.</h1>
+    <p>I’m motivated by finding pleasing and maintainable solutions in complex and often contradictory problems. Recently, that has been: keeping humans secure in the expansion of AI, adding depth & clarity in the age of the attention-economy, and tools to keep calm and focused while speeding up.</p>
+    <p>Currently securing enterprise companies @ <a href="https://appomni.com">AppOmni</a>.</p>
+  </section>
 
-    {% include work.html %}
+  <section class="list wrap" aria-labelledby="making">
+    <h2 id="making">Products I’m working on</h2>
+    <ul>
+      <li class="has-art"><a href="https://readbackstory.com/">
+        <span class="list__name">Backstory</span>
+        <span class="list__desc">Context for the news you read. The people, laws and history behind an article, sourced to help you understand.</span>
+        <span class="list__host">readbackstory.com</span>
+        <span class="list__art">{% include art/backstory.svg %}</span>
+      </a></li>
+      <li class="has-art"><a href="https://atriahq.app/">
+        <span class="list__name">Atria</span>
+        <span class="list__desc">Surface the commitments and agreements made in email, chat and project tools. Keep one, live list that is kept up to date while you work in your existing tools.</span>
+        <span class="list__host">atriahq.app</span>
+        <span class="list__art">{% include art/atria.svg %}</span>
+      </a></li>
+    </ul>
+  </section>
 
-    {% include projects.html %}
+  <section class="list wrap" aria-labelledby="with">
+    <h2 id="with">People I’ve worked with</h2>
+    <ul>
+      <li class="has-art"><a href="https://www.iseechange.org/">
+        <span class="list__name">I See Change</span>
+        <span class="list__desc">A citizen science platform where people record how the environment is changing where they live.</span>
+        <span class="list__host">iseechange.org</span>
+        <span class="list__art">{% include art/iseechange.svg %}</span>
+      </a></li>
+      <li class="has-art"><a href="https://designx.mit.edu/">
+        <span class="list__name">MIT DesignX</span>
+        <span class="list__desc">A redesign for the MIT School of Architecture + Planning’s accelerator for ventures in design, cities and the built environment.</span>
+        <span class="list__host">designx.mit.edu</span>
+        <span class="list__art">{% include art/designx.svg %}</span>
+      </a></li>
+      <li class="has-art"><a href="https://www.mass.gov/">
+        <span class="list__name">Mass.gov</span>
+        <span class="list__desc">The design system behind the Commonwealth of Massachusetts’s websites.</span>
+        <span class="list__host">mass.gov</span>
+        <span class="list__art">{% include art/massgov.svg %}</span>
+      </a></li>
+    </ul>
+  </section>
 
-    {% include collaborate.html %}
+  <section class="close wrap" aria-labelledby="work">
+    <h2 id="work">Selectively taking on new work.</h2>
+    <p>If you’re building something with a bit of good in it, I’d like to hear about it.</p>
+    <a class="close__mail" href="mailto:hello@isaacchansky.com">hello@isaacchansky.com</a>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot">
+    <a href="https://github.com/isaacchansky">GitHub</a>
+    <span>© {{ site.time | date: "%Y" }} Isaac Chansky</span>
+  </div>
+</footer>
