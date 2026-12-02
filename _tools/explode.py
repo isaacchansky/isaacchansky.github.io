@@ -5,7 +5,7 @@ plane at some depth behind the front, offset within that plane, carrying a few
 drawn marks. Panels hide whatever sits behind them through SVG masks, so the
 image needs no fills and works on any background. The viewBox is padded to 16:9.
 
-    python3 _tools/explode.py backstory _includes/art/backstory.svg
+    python3 _tools/explode.py atria _includes/art/atria.svg   (backstory is drawn by _tools/iso.py)
 """
 import math, sys
 
@@ -471,7 +471,7 @@ def massgov():
     return render("massgov", [kit] + people + [sh], guides=GUIDES, overshoot=28)
 
 
-SCENES = {"backstory": backstory, "atria": atria, "iseechange": iseechange, "designx": designx, "massgov": massgov}
+SCENES = {"atria": atria, "iseechange": iseechange, "designx": designx, "massgov": massgov}
 
 if __name__ == "__main__":
     svg = SCENES[sys.argv[1]]()
