@@ -1,9 +1,10 @@
 """Isometric technical illustrations -> SVG. Dark strokes, transparent ground, no text.
 
 Scenes are built from convex solids (extruded polygons). Each solid draws only the edges of
-faces turned toward the viewer, heavier on its silhouette. Solids hide each other through SVG
-masks: a ray test decides which of two overlapping solids is in front, and each solid is masked
-by the outlines of the solids in front of it. Wires (leader lines, guides) are masked the same way.
+faces turned toward the viewer, heavier on its silhouette. Solids hide each other by painting
+back to front: a ray test decides which of two overlapping solids is in front, and each solid
+paints its outline in the paper colour before its lines. Wire segments are slotted into the
+same order. No SVG masks, so animating a layer costs no re-rasterizing.
 
     python3 _tools/iso.py backstory _includes/art/backstory.svg
 """
@@ -159,7 +160,7 @@ def box(x0, y0, z0, x1, y1, z1):
     return prism(rect(x0, y0, x1, y1), z1 - z0, GROUND.moved(0, 0, z0))
 
 
-# --- 2D geometry for masks and ordering --------------------------------------------
+# --- 2D geometry for ordering --------------------------------------------
 
 def convex_hull(pts):
     pts = sorted(set((round(x, 4), round(y, 4)) for x, y in pts))
@@ -304,6 +305,23 @@ def lift_levels(solids, min_z=40.0, max_thick=3.0, min_span=40.0):
     return level
 
 
+def paint_order(solids, infront):
+    """Back to front: a solid comes after every solid it is in front of. Ties and cycles fall back
+    to depth (x + y + z of the centroid)."""
+    N = len(solids)
+    depth = [sum(s.centroid) for s in solids]
+    behind = [set() for _ in range(N)]          # behind[j]: solids that must be drawn before j
+    for i in range(N):
+        for j in infront[i]:
+            behind[j].add(i)
+    done, order = set(), []
+    while len(order) < N:
+        ready = [i for i in range(N) if i not in done and behind[i] <= done]
+        pick = min(ready or [i for i in range(N) if i not in done], key=lambda i: depth[i])
+        done.add(pick); order.append(pick)
+    return order
+
+
 def render(name, solids, wires=(), pad=10, aspect=16 / 9):
     n = lambda k: f"{name}-{k}"
     N = len(solids)
@@ -318,57 +336,20 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
                 infront[i].add(j)
     lift = lift_levels(solids)
     print(name, "solids per lift level:", {k: lift.count(k) for k in sorted(set(lift))}, file=sys.stderr)
-    defs, body = [], []
-    for i, s in enumerate(solids):
-        defs.append(f'<path id="{n(f"h{i}")}" d="{fmt(s.hull, True)}"/>')
-    masks = {}
-    big = 'maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000"'
-    field = '<rect x="-3000" y="-3000" width="6000" height="6000" fill="#fff"/>'
+    order = paint_order(solids, infront)
+    pos = {i: k for k, i in enumerate(order)}
 
     def lifted(k):
         return f' class="art__lift" style="--k: {k}"' if k else ""
 
-    def mask_for(js, k=0):
-        """A mask hiding the outlines of solids js, for content at lift level k. A mask moves with the
-        group it is on, so each outline inside it moves by the difference in levels."""
-        js = tuple(sorted(js))
-        if not js:
-            return ""
-        key = (js, k)
-        if key not in masks:
-            mid = n(f"m{len(masks)}")
-            masks[key] = mid
-            uses = "".join(f'<use href="#{n(f"h{j}")}"{lifted(lift[j] - k)}/>' for j in js)
-            # outlines are padded a little so seams between neighbours never leak, and lines stop short of what hides them
-            defs.append(f'<mask id="{mid}" {big}>{field}<g fill="#000" stroke="#000" stroke-width="1.2">{uses}</g></mask>')
-        return f' mask="url(#{masks[key]})"'
-
-    for i, s in enumerate(solids):
-        by = {"sil": [], "crease": []}
-        for kind, a, b in s.edges():
-            by[kind].append((proj(s.verts[a]), proj(s.verts[b])))
-        parts = []
-        for kind in ("crease", "sil"):
-            if by[kind]:
-                d = " ".join(fmt(l) for l in chain(by[kind]))
-                parts.append(f'<path d="{d}" stroke-width="{W[kind]}"/>')
-        marks = {}
-        for pts, normal, kind, close in s.marks:
-            if dot(normal, VIEW) > 1e-6:
-                marks.setdefault(kind, []).append(fmt([proj(p) for p in pts], close))
-        for kind, ds in marks.items():
-            parts.append(f'<path d="{" ".join(ds)}" stroke-width="{W[kind]}"/>')
-        k = lift[i]
-        inner = f'<g{mask_for(infront[i], k)}>{"".join(parts)}</g>'
-        body.append(f'<g{lifted(k)}>{inner}</g>' if k else inner)
-
-    wire_svg = []
+    # Painter's order, back to front. Each solid first paints its outline in the paper colour, which hides
+    # whatever was drawn behind it, then its own lines. No masks: they cost a re-raster every animated frame.
+    # The face is padded a little so lines behind stop short of the solid instead of touching it.
+    face = 'class="art__face" fill="#EDEDE5" stroke="#EDEDE5" stroke-width="1.2"'
+    slots = [[] for _ in range(N + 1)]   # wire segments drawn just before the solid at that position
     for w in wires:
         for a, b in zip(w.pts, w.pts[1:]):
-            mid = mul(add(a, b), 0.5)
-            pa, pb, pm = proj(a), proj(b), proj(mid)
-            p0 = unproj(*pm)
-            depth = dot(sub(mid, p0), VIEW) / dot(VIEW, VIEW)
+            pa, pb = proj(a), proj(b)
             hide = []
             for j, s in enumerate(solids):
                 if not (s.bbox[0] - 1 < max(pa[0], pb[0]) and min(pa[0], pb[0]) < s.bbox[2] + 1 and
@@ -382,11 +363,36 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
                     if tf is not None and tf > dot(sub(q, q0), VIEW) / dot(VIEW, VIEW) + 0.01:
                         hide.append(j); break
             dash = f' stroke-dasharray="{w.dash}"' if w.dash else ""
-            wire_svg.append(f'<path{mask_for(hide)} d="{fmt([pa, pb])}" stroke-width="{W[w.kind]}"{dash}/>')
+            at = min((pos[j] for j in hide), default=N)
+            slots[at].append(f'<path d="{fmt([pa, pb])}" stroke-width="{W[w.kind]}"{dash}/>')
+    dots = []
+    for w in wires:
         for e in w.ends:
             x, y = proj(e)
             r = 2.2
-            wire_svg.append(f'<path d="M{x - r * C:.1f} {y:.1f} L{x:.1f} {y - r * S:.1f} L{x + r * C:.1f} {y:.1f} L{x:.1f} {y + r * S:.1f} Z" fill="currentColor" stroke="none"/>')
+            dots.append(f'<path d="M{x - r * C:.1f} {y:.1f} L{x:.1f} {y - r * S:.1f} L{x + r * C:.1f} {y:.1f} L{x:.1f} {y + r * S:.1f} Z" fill="currentColor" stroke="none"/>')
+
+    body = []
+    for k_, i in enumerate(order):
+        body += slots[k_]
+        s = solids[i]
+        by = {"sil": [], "crease": []}
+        for kind, a, b in s.edges():
+            by[kind].append((proj(s.verts[a]), proj(s.verts[b])))
+        parts = [f'<path {face} d="{fmt(s.hull, True)}"/>']
+        for kind in ("crease", "sil"):
+            if by[kind]:
+                d = " ".join(fmt(l) for l in chain(by[kind]))
+                parts.append(f'<path d="{d}" stroke-width="{W[kind]}"/>')
+        marks = {}
+        for pts, normal, kind, close in s.marks:
+            if dot(normal, VIEW) > 1e-6:
+                marks.setdefault(kind, []).append(fmt([proj(p) for p in pts], close))
+        for kind, ds in marks.items():
+            parts.append(f'<path d="{" ".join(ds)}" stroke-width="{W[kind]}"/>')
+        k = lift[i]
+        body.append(f'<g{lifted(k)}>{"".join(parts)}</g>' if k else "".join(parts))
+    body += slots[N] + dots
 
     xs, ys = [], []
     for s in solids:
@@ -403,7 +409,7 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
     return (f'<svg class="art art--iso" xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {wd:.1f} {ht:.1f}" '
             f'aria-hidden="true" focusable="false" fill="none" stroke="currentColor" '
             f'stroke-linecap="round" stroke-linejoin="round">'
-            f'<defs>{"".join(defs)}</defs><g class="art__base">{"".join(wire_svg)}{"".join(body)}</g></svg>\n')
+            f'<g class="art__base">{"".join(body)}</g></svg>\n')
 
 
 # --- objects -------------------------------------------------------------------------

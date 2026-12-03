@@ -177,23 +177,22 @@ a:not(.list a):focus-visible,
 .has-art .list__name { grid-column: 1; grid-row: 1; }
 .has-art .list__desc { grid-row: 1 / span 2; }
 
-.art {
-  stroke: var(--ink);
-  --draw: 0.9s;     // how long each layer takes to draw
-  --stagger: 0.1s;  // each layer starts this long after the one in front of it starts
-}
-
-.art__base {
+.list__art {
+  // The fade lives on this HTML box, not inside the SVG, so the browser composites it instead of repainting.
   opacity: 0.22;
   transition: opacity 0.4s var(--ease);
+  will-change: opacity;
+  contain: paint;
 }
 
-// Hover: the drawing inks up and its exploded layers breathe open, each rising further than the one below.
-// Layers carry .art__lift and --k (their level); outlines inside masks carry the same, so occlusion follows.
-.list a:hover .art__base { opacity: 0.45; }
+.art { stroke: var(--ink); }
+.art__face { fill: var(--paper); stroke: var(--paper); }   // each solid's silhouette, hiding what's behind it
 
-// At rest the stack sits compact (each layer pushed down 6px per level); on hover it opens out to the
-// drawn spacing and settles back, on a loop.
+// Hover: the drawing inks up and its exploded layers breathe open, each rising further than the one below.
+.list a:hover .list__art { opacity: 0.45; }
+
+// At rest the stack sits compact (each layer pushed down 6px per level, --k is its level); on hover it
+// opens out to the drawn spacing and settles back, on a loop.
 .art__lift { transform: translateY(calc(var(--k) * 6px)); }
 
 .list a:hover .art__lift {
@@ -204,22 +203,6 @@ a:not(.list a):focus-visible,
   0%, 100% { transform: translateY(calc(var(--k) * 6px)); }
   50% { transform: translateY(0); }
 }
-
-.art__ink {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.art__ink .art__layer {
-  transition: stroke-dashoffset var(--draw) cubic-bezier(0.65, 0, 0.35, 1);
-  transition-delay: calc(var(--i) * var(--stagger));
-}
-
-// Draw-in on hover is off for now; restore this rule to turn it back on.
-// .list a:hover .art__ink .art__layer,
-// .list a:focus-visible .art__ink .art__layer {
-//   stroke-dashoffset: 0;
-// }
 
 .list__desc {
   max-width: 52ch;
