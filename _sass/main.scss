@@ -183,7 +183,27 @@ a:not(.list a):focus-visible,
   --stagger: 0.1s;  // each layer starts this long after the one in front of it starts
 }
 
-.art__base { opacity: 0.14; }
+.art__base {
+  opacity: 0.22;
+  transition: opacity 0.4s var(--ease);
+}
+
+// Hover: the drawing inks up and its exploded layers breathe open, each rising further than the one below.
+// Layers carry .art__lift and --k (their level); outlines inside masks carry the same, so occlusion follows.
+.list a:hover .art__base { opacity: 0.45; }
+
+// At rest the stack sits compact (each layer pushed down 6px per level); on hover it opens out to the
+// drawn spacing and settles back, on a loop.
+.art__lift { transform: translateY(calc(var(--k) * 6px)); }
+
+.list a:hover .art__lift {
+  animation: art-lift 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes art-lift {
+  0%, 100% { transform: translateY(calc(var(--k) * 6px)); }
+  50% { transform: translateY(0); }
+}
 
 .art__ink {
   stroke-dasharray: 1;
@@ -254,5 +274,5 @@ a:not(.list a):focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

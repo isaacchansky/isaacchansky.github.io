@@ -274,6 +274,36 @@ def chain(segs):
     return out
 
 
+def lift_levels(solids, min_z=40.0, max_thick=3.0, min_span=40.0):
+    """Lift level per solid for the hover animation: 0 stays put, 1.. are the exploded layers from the
+    bottom up. A layer is a thin, wide plate floating above the ground; solids standing on a layer
+    (inside its footprint, bottom at its top) ride with it. A solid can set .lift to override."""
+    info = []
+    for s in solids:
+        xs = [v[0] for v in s.verts]; ys = [v[1] for v in s.verts]; zs = [v[2] for v in s.verts]
+        info.append((min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)))
+    sheets = [i for i, (x0, y0, z0, x1, y1, z1) in enumerate(info)
+              if z0 >= min_z and z1 - z0 <= max_thick and x1 - x0 >= min_span and y1 - y0 >= min_span]
+    heights = sorted({round(info[i][2]) for i in sheets})
+    level = [0] * len(solids)
+    for i in sheets:
+        level[i] = heights.index(round(info[i][2])) + 1
+    changed = True
+    while changed:   # whatever stands on a lifted solid rides with it, recursively
+        changed = False
+        for i, (x0, y0, z0, x1, y1, z1) in enumerate(info):
+            if level[i]:
+                continue
+            for j, a in enumerate(info):
+                if level[j] and abs(z0 - a[5]) < 0.8 and x0 >= a[0] - 1 and y0 >= a[1] - 1 and x1 <= a[3] + 1 and y1 <= a[4] + 1:
+                    level[i] = level[j]; changed = True
+                    break
+    for i, s in enumerate(solids):
+        if getattr(s, "lift", None) is not None:
+            level[i] = s.lift
+    return level
+
+
 def render(name, solids, wires=(), pad=10, aspect=16 / 9):
     n = lambda k: f"{name}-{k}"
     N = len(solids)
@@ -286,6 +316,8 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
                 infront[j].add(i)
             elif r is False:
                 infront[i].add(j)
+    lift = lift_levels(solids)
+    print(name, "solids per lift level:", {k: lift.count(k) for k in sorted(set(lift))}, file=sys.stderr)
     defs, body = [], []
     for i, s in enumerate(solids):
         defs.append(f'<path id="{n(f"h{i}")}" d="{fmt(s.hull, True)}"/>')
@@ -293,17 +325,23 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
     big = 'maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="6000" height="6000"'
     field = '<rect x="-3000" y="-3000" width="6000" height="6000" fill="#fff"/>'
 
-    def mask_for(js):
+    def lifted(k):
+        return f' class="art__lift" style="--k: {k}"' if k else ""
+
+    def mask_for(js, k=0):
+        """A mask hiding the outlines of solids js, for content at lift level k. A mask moves with the
+        group it is on, so each outline inside it moves by the difference in levels."""
         js = tuple(sorted(js))
         if not js:
             return ""
-        if js not in masks:
+        key = (js, k)
+        if key not in masks:
             mid = n(f"m{len(masks)}")
-            masks[js] = mid
-            uses = "".join(f'<use href="#{n(f"h{j}")}"/>' for j in js)
+            masks[key] = mid
+            uses = "".join(f'<use href="#{n(f"h{j}")}"{lifted(lift[j] - k)}/>' for j in js)
             # outlines are padded a little so seams between neighbours never leak, and lines stop short of what hides them
             defs.append(f'<mask id="{mid}" {big}>{field}<g fill="#000" stroke="#000" stroke-width="1.2">{uses}</g></mask>')
-        return f' mask="url(#{masks[js]})"'
+        return f' mask="url(#{masks[key]})"'
 
     for i, s in enumerate(solids):
         by = {"sil": [], "crease": []}
@@ -320,7 +358,9 @@ def render(name, solids, wires=(), pad=10, aspect=16 / 9):
                 marks.setdefault(kind, []).append(fmt([proj(p) for p in pts], close))
         for kind, ds in marks.items():
             parts.append(f'<path d="{" ".join(ds)}" stroke-width="{W[kind]}"/>')
-        body.append(f'<g{mask_for(infront[i])}>{"".join(parts)}</g>')
+        k = lift[i]
+        inner = f'<g{mask_for(infront[i], k)}>{"".join(parts)}</g>'
+        body.append(f'<g{lifted(k)}>{inner}</g>' if k else inner)
 
     wire_svg = []
     for w in wires:

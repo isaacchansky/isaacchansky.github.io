@@ -264,6 +264,7 @@ def lifted(a0, x0, a1, x1, z, t, r, wires, slot):
     at0, atz = page_at(0), page_at(z)
     poly = [(a, BY + BW - x) for a, x in rrect(a0, x0, a1, x1, r, 4)]
     s = prism(poly, t, GROUND.moved(0, 0, BT + z))
+    s.lift = 3 if z >= 90 else 2 if z >= 50 else 1     # higher pieces rise further on hover
     for a, x in ((a0, x0), (a1, x1)):
         wires.append(Wire([at0(a, x), atz(a, x)], "fine", dash="2 2.5", ends=[at0(a, x)]))
     slot(rrect(a0, x0, a1, x1, r, 4), "fine", True)
